@@ -1,0 +1,3364 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FX EDGE BUILDERS — Trading Journal &amp; Onboarding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #090c12;
+      --bg-sidebar: #0c1017;
+      --bg-card: #111622;
+      --bg-card-hover: #151c2b;
+      --bg-input: #0b0f18;
+      --gold: #d4a84f;
+      --gold-light: #f3d078;
+      --gold-dark: #9c7426;
+      --gold-glow: rgba(212, 168, 79, 0.14);
+      --border-gold: rgba(212, 168, 79, 0.30);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-primary: #f3f5f9;
+      --text-secondary: #9aa5b8;
+      --text-muted: #667389;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --sidebar-w: 250px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 168, 79, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 168, 79, 0.45); }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
+      background: var(--bg-deep);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      flex-shrink: 0;
+      transition: transform 0.25s ease;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo-wrap {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(212, 168, 79, 0.16), rgba(156, 116, 38, 0.06));
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: var(--gold-light);
+      line-height: 1.2;
+    }
+
+    .brand-tagline {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 600;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(212, 168, 79, 0.16), rgba(212, 168, 79, 0.04));
+      border-color: var(--border-gold);
+      color: var(--gold-light);
+    }
+
+    .sidebar-motto {
+      margin-top: auto;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(160deg, rgba(212, 168, 79, 0.09), rgba(17, 22, 34, 0.9));
+      border: 1px solid var(--border-gold);
+    }
+
+    .motto-label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .motto-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 35;
+    }
+
+    /* Main Content Area */
+    .main-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 12, 18, 0.92);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      max-width: 440px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 9px 12px 9px 36px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold);
+    }
+
+    .search-input::placeholder { color: var(--text-muted); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-gold);
+      color: var(--gold-light);
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #090c12;
+      font-size: 10.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .profile-pill:hover { background: var(--bg-card-hover); }
+
+    .avatar-wrap {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      color: #090c12;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar-online {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid var(--bg-card);
+    }
+
+    .profile-meta {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.2;
+    }
+
+    .profile-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .profile-role {
+      font-size: 10.5px;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Dropdowns */
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 245px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      z-index: 60;
+    }
+
+    .dropdown-header {
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 6px;
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(212, 168, 79, 0.1);
+      color: var(--text-primary);
+    }
+
+    .dropdown-item.danger:hover {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    /* Dashboard Container */
+    .dashboard-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Welcome Banner */
+    .welcome-banner {
+      background: linear-gradient(125deg, #121826 0%, #0e131e 55%, rgba(212, 168, 79, 0.11) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .welcome-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: rgba(212, 168, 79, 0.12);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .welcome-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .welcome-sub {
+      font-size: 13px;
+      color: var(--gold-light);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .welcome-quote {
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 12, 18, 0.6);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-style: italic;
+    }
+
+    /* Quick Actions Bar */
+    .quick-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quick-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #090c12;
+      border-color: var(--gold-light);
+    }
+
+    .btn-gold:hover { background: linear-gradient(135deg, #f8dc8d, var(--gold-light)); }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-gold);
+    }
+
+    .btn-outline:hover { background: var(--bg-card-hover); border-color: var(--gold-light); }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-ghost:hover { color: var(--text-primary); border-color: rgba(255, 255, 255, 0.2); }
+
+    .btn-danger-ghost {
+      background: rgba(239, 68, 68, 0.08);
+      color: var(--red);
+      border-color: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-danger-ghost:hover { background: rgba(239, 68, 68, 0.16); }
+
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+    }
+
+    .card-gold { border-color: var(--border-gold); }
+
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(212, 168, 79, 0.1);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-gold { color: var(--gold-light); }
+
+    /* Charts Row */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .chart-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }
+
+    .doughnut-legend {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    /* Calendar Section */
+    .calendar-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .calendar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .select-dark, .input-dark, .textarea-dark {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .select-dark:focus, .input-dark:focus, .textarea-dark:focus {
+      border-color: var(--gold);
+    }
+
+    .calendar-summary-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(212, 168, 79, 0.1);
+      border: 1px solid var(--border-gold);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .calendar-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cal-day {
+      min-height: 76px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .cal-day:hover {
+      border-color: var(--border-gold);
+      background: var(--bg-card-hover);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.profit {
+      background: rgba(16, 185, 129, 0.09);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .cal-day.loss {
+      background: rgba(239, 68, 68, 0.09);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .cal-day.open-only {
+      background: rgba(212, 168, 79, 0.09);
+      border-color: var(--border-gold);
+    }
+
+    .cal-day-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .cal-day-pnl {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cal-day-count {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    /* Recent Trades Table */
+    .table-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background: rgba(212, 168, 79, 0.16);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-buy { background: rgba(16, 185, 129, 0.14); color: var(--green); }
+    .badge-sell { background: rgba(239, 68, 68, 0.14); color: var(--red); }
+    .badge-session { background: rgba(212, 168, 79, 0.12); color: var(--gold-light); border: 1px solid rgba(212, 168, 79, 0.25); }
+    .badge-open { background: rgba(212, 168, 79, 0.16); color: var(--gold-light); }
+
+    .thumb-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chart-thumb {
+      width: 34px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid var(--border-gold);
+      object-fit: cover;
+      cursor: pointer;
+      background: var(--bg-input);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* Onboarding Overlay */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: radial-gradient(circle at top right, rgba(212, 168, 79, 0.14), transparent 45%), var(--bg-deep);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .onboarding-card {
+      max-width: 900px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .guide-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-item h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .guide-item p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(5, 7, 11, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-box.modal-lg { max-width: 780px; }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover { color: var(--text-primary); border-color: var(--gold); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field.full { grid-column: 1 / -1; }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(212, 168, 79, 0.14);
+      border-color: var(--border-gold);
+      color: var(--gold-light);
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .upload-preview-box {
+      width: 100%;
+      height: 110px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-gold);
+      background: var(--bg-input);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .upload-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 86vh;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 500;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      color: var(--text-primary);
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .mobile-menu-btn { display: inline-flex; }
+      .status-pill { display: none; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .guide-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .checklist-grid { grid-template-columns: 1fr; }
+      .dashboard-body { padding: 16px; }
+      .topbar { padding: 12px 16px; }
+      .cal-day { min-height: 60px; padding: 6px; }
+      .onboarding-overlay { align-items: flex-start; padding: 16px; }
+      .onboarding-card { padding: 22px; gap: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FIRST-TIME ONBOARDING OVERLAY -->
+  <section id="onboardingScreen" class="onboarding-overlay" hidden>
+    <div class="onboarding-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div class="brand-logo-wrap" style="width:48px;height:48px;">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <rect x="6" y="14" width="4" height="10" rx="1" fill="#d4a84f"></rect>
+              <line x1="8" y1="10" x2="8" y2="27" stroke="#d4a84f" stroke-width="1.8"></line>
+              <rect x="14" y="10" width="4" height="11" rx="1" fill="#f3d078"></rect>
+              <line x1="16" y1="6" x2="16" y2="24" stroke="#f3d078" stroke-width="1.8"></line>
+              <path d="M21 17L27 7M27 7H22M27 7V12" stroke="#f3d078" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.16em;color:var(--gold);text-transform:uppercase;">Site Guide &amp; Setup</div>
+            <h1 style="font-size:24px;font-weight:800;color:var(--text-primary);letter-spacing:-0.01em;">FX EDGE BUILDERS</h1>
+          </div>
+        </div>
+        <span class="badge badge-session">DISCIPLINE • RISK • CONSISTENCY</span>
+      </div>
+
+      <p style="color:var(--text-secondary);font-size:14px;max-width:660px;">
+        Welcome to your institutional-grade trading journal. Track every setup, audit session performance, and protect your equity curve with disciplined review.
+      </p>
+
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h3>1. Auto-Profile &amp; Login</h3>
+          <p>Create your trader profile with starting balance or connect your Google account directly via Google Identity Services. Your journal persists securely per user.</p>
+        </div>
+        <div class="guide-item">
+          <h3>2. KPI Dashboard</h3>
+          <p>Monitor Total &amp; Open Trades, Win Rate %, Net P/L with account growth %, and mathematical Expectancy per trade in real time.</p>
+        </div>
+        <div class="guide-item">
+          <h3>3. Analytics</h3>
+          <p>Visualize your Equity Curve, Win/Loss Distribution, Session Edge Breakdown (Asian, London, New York), and a 10-year Monthly P&amp;L Calendar.</p>
+        </div>
+        <div class="guide-item">
+          <h3>4. Journal &amp; Backup</h3>
+          <p>Log trades with Order Flow, ICT, and MSN R confirmation checklists, Before/After chart screenshots, and export CSV, TXT, or JSON backups anytime.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:6px;">
+        <span style="font-size:12.5px;color:var(--text-muted);font-style:italic;">&#34;Plan. Execute. Review. Improve.&#34;</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" id="skipOnboardingBtn">Explore Demo Dashboard</button>
+          <button type="button" class="btn btn-gold" id="getStartedBtn">Get Started</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APP SHELL -->
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- LEFT SIDEBAR (250px) -->
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="brand-block">
+          <div class="brand-top">
+            <div class="brand-logo-wrap">
+              <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect x="6" y="14" width="4" height="10" rx="1" fill="#d4a84f"></rect>
+                <line x1="8" y1="10" x2="8" y2="27" stroke="#d4a84f" stroke-width="1.8"></line>
+                <rect x="14" y="10" width="4" height="11" rx="1" fill="#f3d078"></rect>
+                <line x1="16" y1="6" x2="16" y2="24" stroke="#f3d078" stroke-width="1.8"></line>
+                <path d="M21 17L27 7M27 7H22M27 7V12" stroke="#f3d078" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title">FX EDGE BUILDERS</div>
+              <div class="brand-tagline">DISCIPLINE • RISK • CONSISTENCY</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Main Navigation">
+          <button type="button" class="nav-item active" data-nav="dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>Profile</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="journal">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span>Journal</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="export">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Export Report</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-motto">
+        <div class="motto-label">Trader Creed</div>
+        <div class="motto-text">Plan. Execute. Review. Improve.</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-wrap">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input id="globalSearchInput" type="text" class="search-input" placeholder="Search trades, pairs, notes...">
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="status-pill" id="syncStatusPill">
+            <span class="status-dot"></span>
+            <span id="syncStatusText">Profile Active • Cloud Synced</span>
+          </div>
+
+          <!-- Notification Bell -->
+          <div style="position:relative;">
+            <button type="button" id="notifBellBtn" class="icon-btn" aria-label="Open Trades Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span class="badge-count" id="openTradeBadge">1</span>
+            </button>
+            <div id="notifDropdown" class="dropdown-menu" hidden>
+              <div class="dropdown-header">Open Positions</div>
+              <div id="notifList" style="display:flex;flex-direction:column;gap:4px;"></div>
+            </div>
+          </div>
+
+          <!-- Profile Pill -->
+          <div style="position:relative;">
+            <button type="button" id="profilePillBtn" class="profile-pill">
+              <div class="avatar-wrap">
+                <span id="topbarAvatarInitials">FX</span>
+                <span class="avatar-online"></span>
+              </div>
+              <div class="profile-meta">
+                <span class="profile-name" id="topbarProfileName">Alex Mercer</span>
+                <span class="profile-role" id="topbarProfileRole">Funded Trader</span>
+              </div>
+            </button>
+
+            <div id="profileDropdown" class="dropdown-menu" hidden>
+              <div class="dropdown-header">Trader Account</div>
+              <button type="button" class="dropdown-item" data-action="open-profile">Trader Profile &amp; Equity</button>
+              <button type="button" class="dropdown-item" data-action="open-settings">Account Settings</button>
+              <button type="button" class="dropdown-item" data-action="open-journal">Trading Journal</button>
+              <button type="button" class="dropdown-item" data-action="open-export">Export Reports</button>
+              <button type="button" class="dropdown-item" data-action="connect-google">Connect Google Account</button>
+              <button type="button" class="dropdown-item danger" data-action="sign-out">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- DASHBOARD BODY -->
+      <main class="dashboard-body">
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+          <div class="welcome-left">
+            <div class="welcome-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f3d078" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                <polyline points="16 7 22 7 22 13"></polyline>
+              </svg>
+            </div>
+            <div>
+              <h2 class="welcome-title" id="welcomeGreeting">Welcome Back, Alex Mercer!</h2>
+              <div class="welcome-sub">Track. Analyze. Improve.</div>
+            </div>
+          </div>
+          <div class="welcome-quote">&#34;Discipline today, Freedom tomorrow.&#34;</div>
+        </section>
+
+        <!-- QUICK ACTIONS BAR -->
+        <section class="quick-actions">
+          <div class="quick-actions-left">
+            <button type="button" class="btn btn-gold" id="quickNewTradeBtn">+ New Trade</button>
+            <button type="button" class="btn btn-outline" id="quickSettingsBtn">Profile Settings</button>
+            <button type="button" class="btn btn-ghost" id="quickResetDemoBtn">Reset Demo Data</button>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);" id="activeAccountMeta">Account: <strong style="color:var(--gold-light);" id="metaAccountType">Funded</strong> • Risk/Trade: <strong class="tabular-nums" style="color:var(--text-primary);" id="metaRiskPct">1.0%</strong></div>
+        </section>
+
+        <!-- 4 KPI CARDS -->
+        <section class="kpi-grid">
+          <article class="card card-gold kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total / Open Trades</span>
+              <div class="kpi-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="M18 9l-5 5-4-4-3 3"></path></svg>
+              </div>
+            </div>
+            <div class="kpi-value tabular-nums" id="kpiTotalTrades">4</div>
+            <div class="kpi-sub">
+              <span>Open: <strong class="text-gold tabular-nums" id="kpiOpenCount">1</strong></span>
+              <span>•</span>
+              <span>Closed: <strong class="tabular-nums" id="kpiClosedCount">3</strong></span>
+            </div>
+          </article>
+
+          <article class="card card-gold kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Win Rate %</span>
+              <div class="kpi-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="16 10 11 15 8 12"></polyline></svg>
+              </div>
+            </div>
+            <div class="kpi-value tabular-nums text-green" id="kpiWinRate">66.7%</div>
+            <div class="kpi-sub">
+              <span>Wins: <strong class="text-green tabular-nums" id="kpiWinsCount">2</strong></span>
+              <span>•</span>
+              <span>Losses: <strong class="text-red tabular-nums" id="kpiLossesCount">1</strong></span>
+            </div>
+          </article>
+
+          <article class="card card-gold kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Net P/L</span>
+              <div class="kpi-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              </div>
+            </div>
+            <div class="kpi-value tabular-nums text-green" id="kpiNetPnl">+$780.00</div>
+            <div class="kpi-sub">
+              <span>Growth: <strong class="tabular-nums" id="kpiGrowthPct">+7.80%</strong></span>
+              <span>•</span>
+              <span>Bal: <strong class="tabular-nums text-gold" id="kpiCurrentBal">$10,780.00</strong></span>
+            </div>
+          </article>
+
+          <article class="card card-gold kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Expectancy</span>
+              <div class="kpi-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+              </div>
+            </div>
+            <div class="kpi-value tabular-nums text-gold" id="kpiExpectancy">+$260.00</div>
+            <div class="kpi-sub">
+              <span>Avg W: <strong class="text-green tabular-nums" id="kpiAvgWin">$480</strong></span>
+              <span>•</span>
+              <span>Avg L: <strong class="text-red tabular-nums" id="kpiAvgLoss">$180</strong></span>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3-COLUMN CHARTS ROW -->
+        <section class="charts-grid">
+          <article class="card chart-card">
+            <div class="section-head">
+              <div>
+                <h3 class="section-title">Equity Curve ($)</h3>
+                <div class="section-sub">Starting from <span class="tabular-nums" id="chartStartingBal">$10,000</span></div>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="equityChart"></canvas>
+            </div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="section-head">
+              <div>
+                <h3 class="section-title">Trade Distribution</h3>
+                <div class="section-sub">Closed trades win/loss ratio</div>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="distributionChart"></canvas>
+            </div>
+            <div class="doughnut-legend">
+              <span><span class="legend-dot" style="background:var(--green);"></span>Winning (<strong class="tabular-nums" id="legendWins">2</strong>)</span>
+              <span><span class="legend-dot" style="background:var(--red);"></span>Losing (<strong class="tabular-nums" id="legendLosses">1</strong>)</span>
+            </div>
+          </article>
+
+          <article class="card chart-card">
+            <div class="section-head">
+              <div>
+                <h3 class="section-title">Session Edge Breakdown</h3>
+                <div class="section-sub" id="topSessionNote">Top Session: New York</div>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="sessionChart"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <!-- MONTHLY P&L CALENDAR (JAN 2026 - JAN 2036) -->
+        <section class="card calendar-card">
+          <div class="section-head">
+            <div>
+              <h3 class="section-title">Monthly P&amp;L Calendar</h3>
+              <div class="section-sub">Click a trading day for its report, or an empty day to log a trade</div>
+            </div>
+            <div class="calendar-controls">
+              <button type="button" class="btn btn-ghost btn-sm" id="calPrevBtn">← Prev</button>
+              <select id="calMonthSelect" class="select-dark" aria-label="Select Month"></select>
+              <button type="button" class="btn btn-ghost btn-sm" id="calNextBtn">Next →</button>
+              <span class="calendar-summary-pill tabular-nums" id="calMonthSummary">+$780.00 • 4 Trades</span>
+            </div>
+          </div>
+          <div class="calendar-weekdays">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </section>
+
+        <!-- RECENT TRADES TABLE -->
+        <section class="card table-card">
+          <div class="section-head">
+            <div>
+              <h3 class="section-title">Recent Trades</h3>
+              <div class="section-sub">Filter by outcome or search by symbol, session, or confirmation keynote</div>
+            </div>
+            <div class="filter-pills" id="tableFilterPills">
+              <button type="button" class="pill-btn active" data-filter="All">All</button>
+              <button type="button" class="pill-btn" data-filter="Profit">Profit</button>
+              <button type="button" class="pill-btn" data-filter="Loss">Loss</button>
+              <button type="button" class="pill-btn" data-filter="Open">Open</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Symbol</th>
+                  <th>Type</th>
+                  <th>Session</th>
+                  <th>Result</th>
+                  <th>Before / After</th>
+                  <th>Date</th>
+                  <th>Confirmation Keynote</th>
+                  <th>Delete</th>
+                </tr>
+              </thead>
+              <tbody id="tradesTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL (#authModal) -->
+  <div id="authModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">Trader Authentication</h2>
+        <button type="button" class="close-btn" data-close="authModal">×</button>
+      </div>
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-auth-tab="signup">Sign Up</button>
+        <button type="button" class="tab-btn" data-auth-tab="signin">Sign In</button>
+      </div>
+      <form id="authForm" class="form-grid">
+        <div class="form-field full" id="authNameField">
+          <label class="form-label" for="authNameInput">Trader Name</label>
+          <input id="authNameInput" type="text" class="input-dark" placeholder="e.g. Alex Mercer">
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="authEmailInput">Email</label>
+          <input id="authEmailInput" type="email" class="input-dark" placeholder="trader@fxedgebuilders.com" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="authPasswordInput">Password</label>
+          <input id="authPasswordInput" type="password" class="input-dark" placeholder="••••••••" required>
+        </div>
+        <div class="form-field" id="authBalanceField">
+          <label class="form-label" for="authBalanceInput">Starting Balance ($)</label>
+          <input id="authBalanceInput" type="number" step="0.01" class="input-dark tabular-nums" value="10000">
+        </div>
+        <div class="form-field full" style="margin-top:4px;">
+          <button type="submit" class="btn btn-gold" id="authSubmitBtn">Create Trader Profile</button>
+        </div>
+      </form>
+      <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:12px;">
+        <span style="flex:1;height:1px;background:var(--border-subtle);"></span>
+        <span>OR</span>
+        <span style="flex:1;height:1px;background:var(--border-subtle);"></span>
+      </div>
+      <button type="button" class="btn btn-outline" id="authGoogleBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#f3d078" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"></path></svg>
+        Continue with Google
+      </button>
+      <div style="font-size:11.5px;color:var(--text-muted);text-align:center;" id="supabaseStatusHint">Local Storage Sync Active • Optional Supabase client supported</div>
+    </div>
+  </div>
+
+  <!-- GOOGLE SIGN-IN MODAL (#googleSignInModal) -->
+  <div id="googleSignInModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">Connect Google Account</h2>
+        <button type="button" class="close-btn" data-close="googleSignInModal">×</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-secondary);">
+        Save your Google OAuth Client ID once to launch the Google Identity Services popup, use the fallback OAuth window, or sign in locally with your Gmail.
+      </p>
+      <div class="form-field">
+        <label class="form-label" for="googleClientIdInput">Google OAuth Client ID (.apps.googleusercontent.com)</label>
+        <input id="googleClientIdInput" type="text" class="input-dark" placeholder="1234567890-abc.apps.googleusercontent.com">
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" id="saveAndLaunchGoogleBtn">Save Client ID &amp; Launch Google OAuth</button>
+        <button type="button" class="btn btn-outline" id="fallbackGooglePopupBtn">Fallback OAuth Popup</button>
+      </div>
+      <div style="border-top:1px solid var(--border-subtle);padding-top:14px;display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:12px;font-weight:700;color:var(--gold);">Quick Gmail Local Sign-In</div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="form-label" for="quickGmailName">Trader Name</label>
+            <input id="quickGmailName" type="text" class="input-dark" placeholder="Alex Mercer">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="quickGmailEmail">Gmail Address</label>
+            <input id="quickGmailEmail" type="email" class="input-dark" placeholder="trader@gmail.com">
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="quickGmailSubmitBtn">Sign In with Gmail Locally</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNAL LOGGER MODAL (#journalPanelModal) -->
+  <div id="journalPanelModal" class="modal-backdrop" hidden>
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h2 class="modal-title">Trading Journal Logger</h2>
+        <button type="button" class="close-btn" data-close="journalPanelModal">×</button>
+      </div>
+      <div class="filter-pills" id="journalFilterPills">
+        <button type="button" class="pill-btn active" data-jfilter="All">All</button>
+        <button type="button" class="pill-btn" data-jfilter="Profit">Profit</button>
+        <button type="button" class="pill-btn" data-jfilter="Loss">Loss</button>
+        <button type="button" class="pill-btn" data-jfilter="Open">Open</button>
+      </div>
+      <form id="journalForm" class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="jPair">Pair / Symbol</label>
+          <input id="jPair" type="text" class="input-dark" placeholder="XAUUSD" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="jDirection">Direction</label>
+          <select id="jDirection" class="select-dark">
+            <option value="Buy">Buy</option>
+            <option value="Sell">Sell</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="jOutcome">Outcome</label>
+          <select id="jOutcome" class="select-dark">
+            <option value="Profit">Profit</option>
+            <option value="Loss">Loss</option>
+            <option value="Open">Open</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="jPnl">P&amp;L ($)</label>
+          <input id="jPnl" type="number" step="0.01" class="input-dark tabular-nums" value="250" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="jDate">Date</label>
+          <input id="jDate" type="date" class="input-dark tabular-nums" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="jSession">Session</label>
+          <select id="jSession" class="select-dark">
+            <option value="London">London</option>
+            <option value="New York">New York</option>
+            <option value="Asian">Asian</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="jBeforeFile">Before Chart Screenshot</label>
+          <input id="jBeforeFile" type="file" accept="image/*" class="input-dark">
+          <div class="upload-preview-box" id="jBeforePreview"><span style="font-size:11.5px;color:var(--text-muted);">Before Preview</span></div>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="jAfterFile">After Chart Screenshot</label>
+          <input id="jAfterFile" type="file" accept="image/*" class="input-dark">
+          <div class="upload-preview-box" id="jAfterPreview"><span style="font-size:11.5px;color:var(--text-muted);">After Preview</span></div>
+        </div>
+
+        <div class="form-field full">
+          <label class="form-label">Entry Confirmation Strategy</label>
+          <div class="tabs-bar" id="strategyTabsBar">
+            <button type="button" class="tab-btn active" data-strat="Order Flow">Order Flow</button>
+            <button type="button" class="tab-btn" data-strat="ICT">ICT</button>
+            <button type="button" class="tab-btn" data-strat="MSN R">MSN R</button>
+          </div>
+          <div class="checklist-grid" id="strategyChecklist"></div>
+        </div>
+
+        <div class="form-field full">
+          <label class="form-label" for="jNote">Optional Confirmation Note</label>
+          <input id="jNote" type="text" class="input-dark" placeholder="e.g. Clean 15m liquidity sweep into discount FVG">
+        </div>
+
+        <div class="form-field full">
+          <button type="submit" class="btn btn-gold">Save Trade to Journal</button>
+        </div>
+      </form>
+
+      <div style="border-top:1px solid var(--border-subtle);padding-top:14px;">
+        <div style="font-size:13px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">Logged Trades</div>
+        <div id="journalEntriesList" style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK TRADE MODAL (#tradeModal) -->
+  <div id="tradeModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">Log New Trade</h2>
+        <button type="button" class="close-btn" data-close="tradeModal">×</button>
+      </div>
+      <form id="quickTradeForm" class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="tPair">Symbol</label>
+          <input id="tPair" type="text" class="input-dark" value="XAUUSD" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="tDirection">Direction</label>
+          <select id="tDirection" class="select-dark">
+            <option value="Buy">Buy</option>
+            <option value="Sell">Sell</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="tOutcome">Outcome</label>
+          <select id="tOutcome" class="select-dark">
+            <option value="Profit">Profit</option>
+            <option value="Loss">Loss</option>
+            <option value="Open">Open</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="tPnl">P&amp;L ($)</label>
+          <input id="tPnl" type="number" step="0.01" class="input-dark tabular-nums" value="300" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="tDate">Date</label>
+          <input id="tDate" type="date" class="input-dark tabular-nums" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="tSession">Session</label>
+          <select id="tSession" class="select-dark">
+            <option value="New York">New York</option>
+            <option value="London">London</option>
+            <option value="Asian">Asian</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="tKeynote">Confirmation Keynote</label>
+          <input id="tKeynote" type="text" class="input-dark" placeholder="ICT: FVG + Liquidity Sweep">
+        </div>
+        <div class="form-field full">
+          <button type="submit" class="btn btn-gold">Add Trade</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DAILY TRADE REPORT MODAL -->
+  <div id="dailyReportModal" class="modal-backdrop" hidden>
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h2 class="modal-title" id="dailyReportTitle">Daily Trade Report</h2>
+        <button type="button" class="close-btn" data-close="dailyReportModal">×</button>
+      </div>
+      <div id="dailyReportBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE PANEL MODAL (#profilePanelModal) -->
+  <div id="profilePanelModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">Trader Profile &amp; Equity</h2>
+        <button type="button" class="close-btn" data-close="profilePanelModal">×</button>
+      </div>
+      <div id="profileSummaryContent" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold" id="profileEditBtn">Edit Account Settings</button>
+        <button type="button" class="btn btn-outline" id="profileConnectGoogleBtn">Connect Google Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (#settingsModal) -->
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 class="modal-title">Account Settings</h2>
+        <button type="button" class="close-btn" data-close="settingsModal">×</button>
+      </div>
+      <form id="settingsForm" class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="sName">Trader Name</label>
+          <input id="sName" type="text" class="input-dark" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="sAccountType">Account Type</label>
+          <select id="sAccountType" class="select-dark">
+            <option value="Funded">Funded</option>
+            <option value="Personal Live">Personal Live</option>
+            <option value="Prop Challenge">Prop Challenge</option>
+            <option value="Demo">Demo</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="sStartingBalance">Starting Balance ($)</label>
+          <input id="sStartingBalance" type="number" step="0.01" class="input-dark tabular-nums" required>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="sRiskPct">Risk per Trade (%)</label>
+          <input id="sRiskPct" type="number" step="0.1" min="0.1" max="10" class="input-dark tabular-nums" required>
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="sSupabaseUrl">Optional Supabase URL</label>
+          <input id="sSupabaseUrl" type="url" class="input-dark" placeholder="https://your-project.supabase.co">
+        </div>
+        <div class="form-field full">
+          <label class="form-label" for="sSupabaseKey">Optional Supabase Anon Key</label>
+          <input id="sSupabaseKey" type="text" class="input-dark" placeholder="eyJhbGciOi...">
+          <span style="font-size:11px;color:var(--text-muted);">Strict RLS enforced: all reads/writes filter by <code>user_id = auth.uid()</code>.</span>
+        </div>
+        <div class="form-field full">
+          <button type="submit" class="btn btn-gold">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EXPORT REPORT MODAL -->
+  <div id="exportModal" class="modal-backdrop" hidden>
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <h2 class="modal-title">Export Trading Report</h2>
+        <button type="button" class="close-btn" data-close="exportModal">×</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;background:var(--bg-input);border:1px solid var(--border-gold);border-radius:10px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label class="form-label" for="exportMonthSelect" style="margin:0;">Report Month:</label>
+          <select id="exportMonthSelect" class="select-dark" aria-label="Select Report Month"></select>
+        </div>
+        <button type="button" class="btn btn-gold" id="downloadMonthlyPdfBtn">Download Monthly PDF Report</button>
+      </div>
+      <div class="tabs-bar" id="exportTabsBar">
+        <button type="button" class="tab-btn active" data-export-fmt="pdf">Monthly PDF Preview</button>
+        <button type="button" class="tab-btn" data-export-fmt="csv">CSV</button>
+        <button type="button" class="tab-btn" data-export-fmt="txt">Summary TXT</button>
+        <button type="button" class="tab-btn" data-export-fmt="json">JSON Backup</button>
+      </div>
+      <div id="exportPdfPreview" style="display:flex;flex-direction:column;gap:12px;max-height:380px;overflow-y:auto;padding-right:4px;"></div>
+      <textarea id="exportPreviewArea" class="textarea-dark tabular-nums" rows="12" readonly style="width:100%;resize:vertical;" hidden></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;" id="exportCopyRow" hidden>
+        <button type="button" class="btn btn-outline" id="copyExportBtn">Copy Report to Clipboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div id="lightboxModal" class="lightbox-backdrop" hidden>
+    <button type="button" class="close-btn" id="closeLightboxBtn" style="position:fixed;top:20px;right:20px;">×</button>
+    <img id="lightboxImg" class="lightbox-img" alt="Trade Chart Screenshot">
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastEl" class="toast" hidden></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Safe Storage Wrapper (prevents SecurityError in sandboxed srcdoc iframes)
+      const memStore = {};
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key);
+          } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+          }
+        },
+        set(key, val) {
+          memStore[key] = String(val);
+          try {
+            window.localStorage.setItem(key, String(val));
+          } catch (e) {}
+        },
+        remove(key) {
+          delete memStore[key];
+          try {
+            window.localStorage.removeItem(key);
+          } catch (e) {}
+        }
+      };
+
+      const KEYS = {
+        PROFILE_CREATED: 'fx_edge_profile_created_v1',
+        ACTIVE_UID: 'fx_edge_active_uid_v1',
+        GOOGLE_CLIENT_ID: 'fx_edge_google_client_id_v1'
+      };
+
+      function normalizeEmail(email) {
+        return String(email || '').trim().toLowerCase();
+      }
+
+      function computeLocalUid(email) {
+        const norm = normalizeEmail(email);
+        if (!norm) return 'demo_guest';
+        return 'gmail_' + norm.replace(/[^a-z0-9]/g, '_');
+      }
+
+      function profileKey(uid) { return 'fx_edge_profile_' + uid; }
+      function tradesKey(uid) { return 'fx_edge_trades_' + uid; }
+      function settingsKey(uid) { return 'fx_edge_settings_' + uid; }
+
+      const STRATEGY_OPTIONS = {
+        'Order Flow': [
+          'Footprint Imbalance / Stacked Imbalances',
+          'Absorption at Key Level',
+          'Delta Divergence / Cumulative Delta (CVD) Shift',
+          'Point of Control (POC) Rejection / Reclaim',
+          'Low Volume Node (LVN) Rejection',
+          'High Volume Node (HVN) Acceptance / Bounce',
+          'Volume Profile Value Area (VAH / VAL) Reclaim',
+          'Exhaustion Print / Climax Volume'
+        ],
+        'ICT': ['FVG (Fair Value Gap)', 'Liquidity Sweep', 'Judas Swing', 'OTE (61.8-78.6%)', 'Silver Bullet'],
+        'MSN R': ['S/R Flip', 'Engulfing Candle', 'Supply/Demand Zone', 'Trendline Break', 'Double Bottom/Top']
+      };
+
+      const DEFAULT_TRADES = [
+        {
+          id: 'tr_1',
+          symbol: 'XAUUSD',
+          direction: 'Buy',
+          session: 'New York',
+          outcome: 'Profit',
+          pnl: 640,
+          date: '2026-12-14',
+          keynote: 'ICT: FVG + Liquidity Sweep',
+          beforeImg: '',
+          afterImg: ''
+        },
+        {
+          id: 'tr_2',
+          symbol: 'EURUSD',
+          direction: 'Sell',
+          session: 'London',
+          outcome: 'Profit',
+          pnl: 320,
+          date: '2026-12-18',
+          keynote: 'Order Flow: Footprint Imbalance / Stacked Imbalances, Absorption at Key Level',
+          beforeImg: '',
+          afterImg: ''
+        },
+        {
+          id: 'tr_3',
+          symbol: 'GBPUSD',
+          direction: 'Buy',
+          session: 'London',
+          outcome: 'Loss',
+          pnl: -180,
+          date: '2026-12-22',
+          keynote: 'MSN R: S/R Flip + Engulfing',
+          beforeImg: '',
+          afterImg: ''
+        },
+        {
+          id: 'tr_4',
+          symbol: 'XAUUSD',
+          direction: 'Sell',
+          session: 'Asian',
+          outcome: 'Open',
+          pnl: 0,
+          date: '2026-12-27',
+          keynote: 'ICT: Judas Swing + OTE',
+          beforeImg: '',
+          afterImg: ''
+        }
+      ];
+
+      function createEmptyProfile(uid, name, email, startingBalance = 10000, googleConnected = false) {
+        return {
+          uid: uid || 'demo_guest',
+          name: name || 'Trader',
+          email: normalizeEmail(email) || 'demo@fxedgebuilders.com',
+          startingBalance: Number(startingBalance) || 10000,
+          accountType: 'Funded',
+          riskPct: 1.0,
+          googleConnected: Boolean(googleConnected)
+        };
+      }
+
+      let state = {
+        profile: createEmptyProfile('demo_guest', 'Alex Mercer', 'alex@fxedgebuilders.com', 10000, false),
+        trades: [],
+        tableFilter: 'All',
+        journalFilter: 'All',
+        searchQuery: '',
+        calYear: 2026,
+        calMonth: 11, // 0-indexed (11 = Dec 2026)
+        exportYear: 2026,
+        exportMonth: 11,
+        activeStrategyTab: 'Order Flow',
+        checkedConfirmations: new Set(['Footprint Imbalance / Stacked Imbalances']),
+        jBeforeDataUrl: '',
+        jAfterDataUrl: '',
+        exportFmt: 'pdf',
+        charts: { equity: null, distribution: null, session: null }
+      };
+
+      function clearInMemoryStateAndUI() {
+        state.profile = createEmptyProfile('signed_out', 'Guest Trader', '', 10000, false);
+        state.trades = [];
+        state.jBeforeDataUrl = '';
+        state.jAfterDataUrl = '';
+        state.searchQuery = '';
+        const tbody = document.getElementById('tradesTableBody');
+        if (tbody) tbody.innerHTML = '';
+        const jList = document.getElementById('journalEntriesList');
+        if (jList) jList.innerHTML = '';
+        if (state.charts.equity) { state.charts.equity.destroy(); state.charts.equity = null; }
+        if (state.charts.distribution) { state.charts.distribution.destroy(); state.charts.distribution = null; }
+        if (state.charts.session) { state.charts.session.destroy(); state.charts.session = null; }
+      }
+
+      function getUserSupabaseConfig(uid) {
+        const raw = safeStorage.get(settingsKey(uid));
+        if (!raw) return null;
+        try {
+          const parsed = JSON.parse(raw);
+          return parsed.supabase || null;
+        } catch (e) { return null; }
+      }
+
+      // Strict RLS-scoped Supabase sync helper (auth.uid() = user_id)
+      async function syncToSupabase(action, payload) {
+        const uid = state.profile.uid;
+        if (!uid || uid === 'signed_out') return;
+        const cfg = getUserSupabaseConfig(uid);
+        if (!cfg || !cfg.url || !cfg.key) return;
+        try {
+          const base = cfg.url.replace(/\/$/, '') + '/rest/v1/trades';
+          const headers = {
+            'apikey': cfg.key,
+            'Authorization': 'Bearer ' + cfg.key,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          };
+          if (action === 'upsert_trade') {
+            await fetch(base, {
+              method: 'POST',
+              headers: { ...headers, 'Prefer': 'resolution=merge-duplicates' },
+              body: JSON.stringify({ ...payload, user_id: uid })
+            });
+          } else if (action === 'delete_trade') {
+            await fetch(`${base}?id=eq.${encodeURIComponent(payload.id)}&user_id=eq.${encodeURIComponent(uid)}`, {
+              method: 'DELETE',
+              headers
+            });
+          }
+        } catch (e) {}
+      }
+
+      // Load or initialize strictly isolated user state
+      function loadUserByUid(uid, defaults = {}) {
+        clearInMemoryStateAndUI();
+        const targetUid = uid || 'demo_guest';
+        safeStorage.set(KEYS.ACTIVE_UID, targetUid);
+
+        const rawProfile = safeStorage.get(profileKey(targetUid));
+        const rawTrades = safeStorage.get(tradesKey(targetUid));
+
+        if (rawProfile) {
+          try {
+            state.profile = JSON.parse(rawProfile);
+            state.profile.uid = targetUid;
+          } catch (e) {
+            state.profile = createEmptyProfile(targetUid, defaults.name, defaults.email, defaults.startingBalance, defaults.googleConnected);
+          }
+        } else {
+          state.profile = createEmptyProfile(targetUid, defaults.name, defaults.email, defaults.startingBalance, defaults.googleConnected);
+        }
+
+        if (rawTrades) {
+          try {
+            const parsedTrades = JSON.parse(rawTrades);
+            state.trades = Array.isArray(parsedTrades) ? parsedTrades : [];
+          } catch (e) {
+            state.trades = [];
+          }
+        } else {
+          // Brand-new authenticated accounts start with a clean 0-trade journal; only demo_guest gets demo trades
+          state.trades = (targetUid === 'demo_guest') ? JSON.parse(JSON.stringify(DEFAULT_TRADES)) : [];
+        }
+
+        saveState();
+      }
+
+      function loadState() {
+        const activeUid = safeStorage.get(KEYS.ACTIVE_UID) || 'demo_guest';
+        loadUserByUid(activeUid, {
+          name: 'Alex Mercer',
+          email: 'alex@fxedgebuilders.com',
+          startingBalance: 10000,
+          googleConnected: false
+        });
+      }
+
+      function saveState() {
+        const uid = state.profile.uid || 'demo_guest';
+        if (uid === 'signed_out') return;
+        safeStorage.set(KEYS.ACTIVE_UID, uid);
+        safeStorage.set(profileKey(uid), JSON.stringify(state.profile));
+        safeStorage.set(tradesKey(uid), JSON.stringify(state.trades));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.hidden = false;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.hidden = true; }, 3200);
+      }
+
+      function formatCurrency(val, signed = false) {
+        const num = Number(val) || 0;
+        const abs = Math.abs(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (num < 0) return '-$' + abs;
+        if (signed && num > 0) return '+$' + abs;
+        return '$' + abs;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Modal helpers
+      function openModal(id) {
+        document.getElementById(id).hidden = false;
+      }
+      function closeModal(id) {
+        document.getElementById(id).hidden = true;
+      }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', (e) => {
+          if (e.target === bd) bd.hidden = true;
+        });
+      });
+
+      // Compute KPIs
+      function computeMetrics() {
+        const total = state.trades.length;
+        const openTrades = state.trades.filter(t => t.outcome === 'Open');
+        const closedTrades = state.trades.filter(t => t.outcome !== 'Open');
+        const wins = closedTrades.filter(t => t.outcome === 'Profit' || t.pnl > 0);
+        const losses = closedTrades.filter(t => t.outcome === 'Loss' || t.pnl < 0);
+
+        const netPnl = closedTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+        const startBal = Number(state.profile.startingBalance) || 10000;
+        const currentBal = startBal + netPnl;
+        const growthPct = startBal > 0 ? (netPnl / startBal) * 100 : 0;
+        const winRate = closedTrades.length > 0 ? (wins.length / closedTrades.length) * 100 : 0;
+
+        const avgWin = wins.length > 0 ? wins.reduce((s, t) => s + Math.abs(Number(t.pnl) || 0), 0) / wins.length : 0;
+        const avgLoss = losses.length > 0 ? losses.reduce((s, t) => s + Math.abs(Number(t.pnl) || 0), 0) / losses.length : 0;
+        const expectancy = closedTrades.length > 0 ? netPnl / closedTrades.length : 0;
+
+        return {
+          total, openCount: openTrades.length, closedCount: closedTrades.length,
+          winsCount: wins.length, lossesCount: losses.length,
+          winRate, netPnl, startBal, currentBal, growthPct,
+          avgWin, avgLoss, expectancy, openTrades, closedTrades
+        };
+      }
+
+      function renderHeaderAndProfile() {
+        const p = state.profile;
+        const initials = (p.name || 'FX').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        document.getElementById('topbarAvatarInitials').textContent = initials || 'FX';
+        document.getElementById('topbarProfileName').textContent = p.name;
+        document.getElementById('topbarProfileRole').textContent = p.accountType + ' Trader';
+        document.getElementById('welcomeGreeting').textContent = 'Welcome Back, ' + p.name + '!';
+        document.getElementById('metaAccountType').textContent = p.accountType;
+        document.getElementById('metaRiskPct').textContent = Number(p.riskPct).toFixed(1) + '%';
+
+        const supaCfg = getUserSupabaseConfig(p.uid);
+        let syncText = 'Profile Active • Isolated Storage';
+        if (p.googleConnected) syncText = 'Google Synced • Isolated Storage';
+        if (supaCfg && supaCfg.url) syncText = 'Supabase RLS Active • ' + p.uid.slice(0, 10);
+        document.getElementById('syncStatusText').textContent = syncText;
+      }
+
+      function renderKPIs() {
+        const m = computeMetrics();
+        document.getElementById('kpiTotalTrades').textContent = m.total;
+        document.getElementById('kpiOpenCount').textContent = m.openCount;
+        document.getElementById('kpiClosedCount').textContent = m.closedCount;
+        document.getElementById('openTradeBadge').textContent = m.openCount;
+
+        document.getElementById('kpiWinRate').textContent = m.winRate.toFixed(1) + '%';
+        document.getElementById('kpiWinsCount').textContent = m.winsCount;
+        document.getElementById('kpiLossesCount').textContent = m.lossesCount;
+
+        const pnlEl = document.getElementById('kpiNetPnl');
+        pnlEl.textContent = formatCurrency(m.netPnl, true);
+        pnlEl.className = 'kpi-value tabular-nums ' + (m.netPnl >= 0 ? 'text-green' : 'text-red');
+
+        document.getElementById('kpiGrowthPct').textContent = (m.growthPct >= 0 ? '+' : '') + m.growthPct.toFixed(2) + '%';
+        document.getElementById('kpiCurrentBal').textContent = formatCurrency(m.currentBal);
+
+        const expEl = document.getElementById('kpiExpectancy');
+        expEl.textContent = formatCurrency(m.expectancy, true);
+        expEl.className = 'kpi-value tabular-nums ' + (m.expectancy >= 0 ? 'text-gold' : 'text-red');
+        document.getElementById('kpiAvgWin').textContent = '$' + m.avgWin.toFixed(0);
+        document.getElementById('kpiAvgLoss').textContent = '$' + m.avgLoss.toFixed(0);
+
+        document.getElementById('chartStartingBal').textContent = formatCurrency(m.startBal);
+        document.getElementById('legendWins').textContent = m.winsCount;
+        document.getElementById('legendLosses').textContent = m.lossesCount;
+
+        // Notifications dropdown
+        const notifList = document.getElementById('notifList');
+        if (m.openTrades.length === 0) {
+          notifList.innerHTML = '<div style="padding:8px 10px;font-size:12px;color:var(--text-muted);">No open positions right now.</div>';
+        } else {
+          notifList.innerHTML = m.openTrades.map(t => `
+            <button type="button" class="dropdown-item" data-open-trade="${escapeHtml(t.id)}">
+              <span class="badge ${t.direction === 'Buy' ? 'badge-buy' : 'badge-sell'}">${escapeHtml(t.direction)}</span>
+              <span style="font-weight:700;color:var(--text-primary);">${escapeHtml(t.symbol)}</span>
+              <span style="margin-left:auto;font-size:11px;color:var(--gold);">${escapeHtml(t.session)}</span>
+            </button>
+          `).join('');
+        }
+      }
+
+      // Charts (Chart.js)
+      function renderCharts() {
+        if (typeof window.Chart === 'undefined') return;
+        const m = computeMetrics();
+
+        // 1. Equity Curve
+        const sortedClosed = [...m.closedTrades].sort((a, b) => a.date.localeCompare(b.date));
+        const eqLabels = ['Start'];
+        const eqData = [m.startBal];
+        let running = m.startBal;
+        sortedClosed.forEach((t, idx) => {
+          running += Number(t.pnl) || 0;
+          eqLabels.push(t.date.slice(5) + ' #' + (idx + 1));
+          eqData.push(running);
+        });
+
+        if (state.charts.equity) state.charts.equity.destroy();
+        state.charts.equity = new Chart(document.getElementById('equityChart'), {
+          type: 'line',
+          data: {
+            labels: eqLabels,
+            datasets: [{
+              label: 'Equity ($)',
+              data: eqData,
+              borderColor: '#d4a84f',
+              backgroundColor: 'rgba(212, 168, 79, 0.14)',
+              borderWidth: 2.5,
+              pointBackgroundColor: '#f3d078',
+              pointRadius: 4,
+              fill: true,
+              tension: 0.32
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9aa5b8', font: { size: 11 } } },
+              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9aa5b8', font: { size: 11 }, callback: v => '$' + v.toLocaleString() } }
+            }
+          }
+        });
+
+        // 2. Trade Distribution Doughnut with Center Win Rate
+        const centerTextPlugin = {
+          id: 'centerWinRate',
+          afterDraw(chart) {
+            const { ctx, chartArea: { left, right, top, bottom } } = chart;
+            const cx = (left + right) / 2;
+            const cy = (top + bottom) / 2;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#f3f5f9';
+            ctx.font = '800 20px "JetBrains Mono", monospace';
+            ctx.fillText(m.winRate.toFixed(1) + '%', cx, cy - 6);
+            ctx.fillStyle = '#9aa5b8';
+            ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText('WIN RATE', cx, cy + 14);
+            ctx.restore();
+          }
+        };
+
+        if (state.charts.distribution) state.charts.distribution.destroy();
+        state.charts.distribution = new Chart(document.getElementById('distributionChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Winning', 'Losing'],
+            datasets: [{
+              data: [m.winsCount || 0, m.lossesCount || 0],
+              backgroundColor: ['#10b981', '#ef4444'],
+              borderColor: '#111622',
+              borderWidth: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '72%',
+            plugins: { legend: { display: false } }
+          },
+          plugins: [centerTextPlugin]
+        });
+
+        // 3. Session Edge Breakdown
+        const sessions = ['Asian', 'London', 'New York'];
+        const sessionTotals = sessions.map(sess =>
+          m.closedTrades.filter(t => t.session === sess).reduce((s, t) => s + (Number(t.pnl) || 0), 0)
+        );
+        const maxVal = Math.max(...sessionTotals);
+        const topIdx = sessionTotals.indexOf(maxVal);
+        document.getElementById('topSessionNote').textContent = 'Top Session: ' + sessions[topIdx] + ' (' + formatCurrency(maxVal, true) + ')';
+
+        const barColors = sessionTotals.map((val, idx) => {
+          if (idx === topIdx && val > 0) return '#f3d078';
+          return val >= 0 ? '#10b981' : '#ef4444';
+        });
+
+        if (state.charts.session) state.charts.session.destroy();
+        state.charts.session = new Chart(document.getElementById('sessionChart'), {
+          type: 'bar',
+          data: {
+            labels: sessions,
+            datasets: [{
+              label: 'Net P/L ($)',
+              data: sessionTotals,
+              backgroundColor: barColors,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#9aa5b8', font: { size: 11 } } },
+              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9aa5b8', font: { size: 11 }, callback: v => '$' + v } }
+            }
+          }
+        });
+      }
+
+      // Monthly P&L Calendar (JAN 2026 - JAN 2036)
+      const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      function initCalendarSelect() {
+        const sel = document.getElementById('calMonthSelect');
+        sel.innerHTML = '';
+        for (let y = 2026; y <= 2036; y++) {
+          const maxM = (y === 2036) ? 0 : 11;
+          for (let m = 0; m <= maxM; m++) {
+            const opt = document.createElement('option');
+            opt.value = `${y}-${m}`;
+            opt.textContent = `${MONTH_NAMES[m]} ${y}`;
+            sel.appendChild(opt);
+          }
+        }
+        sel.value = `${state.calYear}-${state.calMonth}`;
+      }
+
+      function renderCalendar() {
+        const y = state.calYear;
+        const m = state.calMonth;
+        document.getElementById('calMonthSelect').value = `${y}-${m}`;
+
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+        const monthTrades = state.trades.filter(t => t.date && t.date.startsWith(monthPrefix));
+        const monthNet = monthTrades.filter(t => t.outcome !== 'Open').reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+        document.getElementById('calMonthSummary').textContent = `${formatCurrency(monthNet, true)} • ${monthTrades.length} Trade${monthTrades.length === 1 ? '' : 's'}`;
+
+        for (let i = 0; i < firstDay; i++) {
+          const empty = document.createElement('div');
+          empty.className = 'cal-day empty';
+          grid.appendChild(empty);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateStr = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+          const dayTrades = monthTrades.filter(t => t.date === dateStr);
+          const cell = document.createElement('div');
+          cell.className = 'cal-day';
+
+          if (dayTrades.length > 0) {
+            const closedDay = dayTrades.filter(t => t.outcome !== 'Open');
+            const dayPnl = closedDay.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+            if (closedDay.length === 0) cell.classList.add('open-only');
+            else if (dayPnl > 0) cell.classList.add('profit');
+            else if (dayPnl < 0) cell.classList.add('loss');
+
+            cell.innerHTML = `
+              <span class="cal-day-num tabular-nums">${d}</span>
+              <div>
+                <div class="cal-day-pnl tabular-nums ${dayPnl > 0 ? 'text-green' : dayPnl < 0 ? 'text-red' : 'text-gold'}">
+                  ${closedDay.length === 0 ? 'OPEN' : formatCurrency(dayPnl, true)}
+                </div>
+                <div class="cal-day-count">${dayTrades.length} trade${dayTrades.length > 1 ? 's' : ''}</div>
+              </div>
+            `;
+            cell.addEventListener('click', () => openDailyReport(dateStr, dayTrades));
+          } else {
+            cell.innerHTML = `<span class="cal-day-num tabular-nums">${d}</span>`;
+            cell.addEventListener('click', () => {
+              document.getElementById('tDate').value = dateStr;
+              openModal('tradeModal');
+            });
+          }
+          grid.appendChild(cell);
+        }
+      }
+
+      function openDailyReport(dateStr, dayTrades) {
+        document.getElementById('dailyReportTitle').textContent = 'Daily Trade Report — ' + dateStr;
+        const body = document.getElementById('dailyReportBody');
+        body.innerHTML = dayTrades.map(t => {
+          const pnlText = t.outcome === 'Open' ? 'OPEN ($0.00)' : formatCurrency(t.pnl, true);
+          const pnlClass = t.outcome === 'Open' ? 'text-gold' : (t.pnl >= 0 ? 'text-green' : 'text-red');
+          return `
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong style="font-size:15px;">${escapeHtml(t.symbol)}</strong>
+                  <span class="badge ${t.direction === 'Buy' ? 'badge-buy' : 'badge-sell'}">${escapeHtml(t.direction)}</span>
+                  <span class="badge badge-session">${escapeHtml(t.session)}</span>
+                </div>
+                <strong class="tabular-nums ${pnlClass}" style="font-size:15px;">${pnlText}</strong>
+              </div>
+              <div style="font-size:13px;color:var(--text-secondary);">Confirmation: <strong style="color:var(--text-primary);">${escapeHtml(t.keynote || '—')}</strong></div>
+              ${(t.beforeImg || t.afterImg) ? `
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  ${t.beforeImg ? `<img src="${t.beforeImg}" class="chart-thumb" style="width:96px;height:68px;" data-lightbox="${t.beforeImg}" alt="Before Chart" />` : ''}
+                  ${t.afterImg ? `<img src="${t.afterImg}" class="chart-thumb" style="width:96px;height:68px;" data-lightbox="${t.afterImg}" alt="After Chart" />` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+        body.querySelectorAll('[data-lightbox]').forEach(img => {
+          img.addEventListener('click', () => openLightbox(img.getAttribute('data-lightbox')));
+        });
+        openModal('dailyReportModal');
+      }
+
+      function openLightbox(src) {
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('lightboxModal').hidden = false;
+      }
+
+      document.getElementById('closeLightboxBtn').addEventListener('click', () => {
+        document.getElementById('lightboxModal').hidden = true;
+      });
+      document.getElementById('lightboxModal').addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxModal') document.getElementById('lightboxModal').hidden = true;
+      });
+
+      // Recent Trades Table
+      function getFilteredTrades(filter, query) {
+        const q = (query || '').trim().toLowerCase();
+        return state.trades.filter(t => {
+          if (filter !== 'All' && t.outcome !== filter) return false;
+          if (!q) return true;
+          return (t.symbol || '').toLowerCase().includes(q) ||
+                 (t.session || '').toLowerCase().includes(q) ||
+                 (t.keynote || '').toLowerCase().includes(q) ||
+                 (t.direction || '').toLowerCase().includes(q);
+        });
+      }
+
+      function renderTradesTable() {
+        const rows = getFilteredTrades(state.tableFilter, state.searchQuery);
+        const tbody = document.getElementById('tradesTableBody');
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:24px;">No matching trades found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map((t, idx) => {
+          const resHtml = t.outcome === 'Open'
+            ? '<span class="badge badge-open">OPEN</span>'
+            : `<span class="tabular-nums ${t.pnl >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${formatCurrency(t.pnl, true)}</span>`;
+
+          const beforeCell = t.beforeImg
+            ? `<img src="${t.beforeImg}" class="chart-thumb" data-lightbox="${t.beforeImg}" alt="Before" />`
+            : `<span class="chart-thumb" title="No Before Chart">B</span>`;
+          const afterCell = t.afterImg
+            ? `<img src="${t.afterImg}" class="chart-thumb" data-lightbox="${t.afterImg}" alt="After" />`
+            : `<span class="chart-thumb" title="No After Chart">A</span>`;
+
+          return `
+            <tr>
+              <td class="tabular-nums" style="color:var(--text-muted);">${idx + 1}</td>
+              <td><strong>${escapeHtml(t.symbol)}</strong></td>
+              <td><span class="badge ${t.direction === 'Buy' ? 'badge-buy' : 'badge-sell'}">${escapeHtml(t.direction)}</span></td>
+              <td><span class="badge badge-session">${escapeHtml(t.session)}</span></td>
+              <td>${resHtml}</td>
+              <td><div class="thumb-group">${beforeCell}${afterCell}</div></td>
+              <td class="tabular-nums" style="color:var(--text-secondary);">${escapeHtml(t.date)}</td>
+              <td style="color:var(--text-secondary);max-width:220px;">${escapeHtml(t.keynote || '—')}</td>
+              <td><button type="button" class="btn btn-danger-ghost btn-sm" data-del-trade="${escapeHtml(t.id)}">Delete</button></td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-lightbox]').forEach(el => {
+          el.addEventListener('click', () => openLightbox(el.getAttribute('data-lightbox')));
+        });
+        tbody.querySelectorAll('[data-del-trade]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del-trade');
+            state.trades = state.trades.filter(t => t.id !== id);
+            saveState();
+            renderAll();
+            showToast('Trade deleted.');
+          });
+        });
+      }
+
+      // Journal Panel Modal
+      function renderStrategyChecklist() {
+        const list = STRATEGY_OPTIONS[state.activeStrategyTab] || [];
+        const container = document.getElementById('strategyChecklist');
+        container.innerHTML = list.map(item => `
+          <label class="check-item">
+            <input type="checkbox" value="${escapeHtml(item)}" ${state.checkedConfirmations.has(item) ? 'checked' : ''} />
+            <span>${escapeHtml(item)}</span>
+          </label>
+        `).join('');
+        container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            if (cb.checked) state.checkedConfirmations.add(cb.value);
+            else state.checkedConfirmations.delete(cb.value);
+          });
+        });
+      }
+
+      function renderJournalList() {
+        const items = getFilteredTrades(state.journalFilter, '');
+        const el = document.getElementById('journalEntriesList');
+        if (items.length === 0) {
+          el.innerHTML = '<div style="font-size:12px;color:var(--text-muted);">No trades in this filter.</div>';
+          return;
+        }
+        el.innerHTML = items.map(t => `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:8px;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong>${escapeHtml(t.symbol)}</strong>
+              <span class="badge ${t.direction === 'Buy' ? 'badge-buy' : 'badge-sell'}">${escapeHtml(t.direction)}</span>
+              <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(t.date)} • ${escapeHtml(t.session)}</span>
+            </div>
+            <span class="tabular-nums ${t.outcome === 'Open' ? 'text-gold' : (t.pnl >= 0 ? 'text-green' : 'text-red')}" style="font-weight:700;">
+              ${t.outcome === 'Open' ? 'OPEN' : formatCurrency(t.pnl, true)}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // Monthly Report & Export Helpers
+      function initExportMonthSelect() {
+        const sel = document.getElementById('exportMonthSelect');
+        if (!sel) return;
+        sel.innerHTML = '';
+        for (let y = 2026; y <= 2036; y++) {
+          const maxM = (y === 2036) ? 0 : 11;
+          for (let m = 0; m <= maxM; m++) {
+            const opt = document.createElement('option');
+            opt.value = `${y}-${m}`;
+            opt.textContent = `${MONTH_NAMES[m]} ${y}`;
+            sel.appendChild(opt);
+          }
+        }
+        sel.value = `${state.exportYear}-${state.exportMonth}`;
+      }
+
+      function computeMonthlyReportData(year, month) {
+        const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+        const monthTrades = state.trades
+          .filter(t => t.date && t.date.startsWith(prefix))
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const activeDays = new Set(monthTrades.map(t => t.date)).size;
+        const openTrades = monthTrades.filter(t => t.outcome === 'Open');
+        const closedTrades = monthTrades.filter(t => t.outcome !== 'Open');
+        const wins = closedTrades.filter(t => t.outcome === 'Profit' || Number(t.pnl) > 0);
+        const losses = closedTrades.filter(t => t.outcome === 'Loss' || Number(t.pnl) < 0);
+
+        const grossProfit = wins.reduce((s, t) => s + Math.abs(Number(t.pnl) || 0), 0);
+        const grossLoss = losses.reduce((s, t) => s + Math.abs(Number(t.pnl) || 0), 0);
+        const netPnl = closedTrades.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
+        const winRate = closedTrades.length > 0 ? (wins.length / closedTrades.length) * 100 : 0;
+        const startBal = Number(state.profile.startingBalance) || 10000;
+        const growthPct = startBal > 0 ? (netPnl / startBal) * 100 : 0;
+
+        return {
+          label: `${MONTH_NAMES[month]} ${year}`,
+          prefix,
+          monthTrades,
+          activeDays,
+          totalTrades: monthTrades.length,
+          winsCount: wins.length,
+          lossesCount: losses.length,
+          openCount: openTrades.length,
+          winRate,
+          grossProfit,
+          grossLoss,
+          netPnl,
+          growthPct
+        };
+      }
+
+      function openExportModal() {
+        state.exportYear = state.calYear;
+        state.exportMonth = state.calMonth;
+        initExportMonthSelect();
+        updateExportPreview();
+        openModal('exportModal');
+      }
+
+      function updateExportPreview() {
+        const r = computeMonthlyReportData(state.exportYear, state.exportMonth);
+        const m = computeMetrics();
+        const pdfBox = document.getElementById('exportPdfPreview');
+        const area = document.getElementById('exportPreviewArea');
+        const copyRow = document.getElementById('exportCopyRow');
+
+        if (state.exportFmt === 'pdf') {
+          pdfBox.hidden = false;
+          area.hidden = true;
+          copyRow.hidden = true;
+
+          const tradesHtml = r.monthTrades.length === 0
+            ? '<div class="card" style="background:var(--bg-input);text-align:center;color:var(--text-muted);padding:20px;">No trades logged for ' + escapeHtml(r.label) + '.</div>'
+            : r.monthTrades.map(t => {
+                const pnlTxt = t.outcome === 'Open' ? 'OPEN ($0.00)' : formatCurrency(t.pnl, true);
+                const pnlCls = t.outcome === 'Open' ? 'text-gold' : (t.pnl >= 0 ? 'text-green' : 'text-red');
+                return `
+                  <div class="card" style="background:var(--bg-input);display:flex;flex-direction:column;gap:8px;padding:14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="tabular-nums" style="font-size:12px;color:var(--text-muted);">${escapeHtml(t.date)}</span>
+                        <strong>${escapeHtml(t.symbol)}</strong>
+                        <span class="badge ${t.direction === 'Buy' ? 'badge-buy' : 'badge-sell'}">${escapeHtml(t.direction)}</span>
+                        <span class="badge badge-session">${escapeHtml(t.session)}</span>
+                      </div>
+                      <strong class="tabular-nums ${pnlCls}">${pnlTxt}</strong>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);">Confirmation: <span style="color:var(--text-primary);">${escapeHtml(t.keynote || '—')}</span></div>
+                    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+                      <div style="border:1px solid var(--border-subtle);border-radius:8px;padding:6px;text-align:center;background:var(--bg-card);">
+                        <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;">BEFORE CHART</div>
+                        ${t.beforeImg ? `<img src="${t.beforeImg}" style="width:100%;height:90px;object-fit:cover;border-radius:6px;" alt="Before Chart" />` : `<div style="height:90px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted);">No chart attached</div>`}
+                      </div>
+                      <div style="border:1px solid var(--border-subtle);border-radius:8px;padding:6px;text-align:center;background:var(--bg-card);">
+                        <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;">AFTER CHART</div>
+                        ${t.afterImg ? `<img src="${t.afterImg}" style="width:100%;height:90px;object-fit:cover;border-radius:6px;" alt="After Chart" />` : `<div style="height:90px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted);">No chart attached</div>`}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+          pdfBox.innerHTML = `
+            <div class="card card-gold" style="background:var(--bg-input);display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:var(--gold);letter-spacing:0.08em;">FX EDGE BUILDERS — MONTHLY PERFORMANCE REPORT</div>
+                  <div style="font-size:15px;font-weight:800;color:var(--text-primary);">${escapeHtml(state.profile.name)} • ${escapeHtml(state.profile.accountType)}</div>
+                </div>
+                <span class="badge badge-session">${escapeHtml(r.label)}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
+                <div><div class="kpi-label">Active Days</div><div class="tabular-nums" style="font-weight:700;">${r.activeDays}</div></div>
+                <div><div class="kpi-label">Trades (W/L/O)</div><div class="tabular-nums" style="font-weight:700;">${r.totalTrades} (${r.winsCount}/${r.lossesCount}/${r.openCount})</div></div>
+                <div><div class="kpi-label">Win Rate</div><div class="tabular-nums text-green" style="font-weight:700;">${r.winRate.toFixed(1)}%</div></div>
+                <div><div class="kpi-label">Monthly Growth</div><div class="tabular-nums ${r.growthPct >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${r.growthPct >= 0 ? '+' : ''}${r.growthPct.toFixed(2)}%</div></div>
+                <div><div class="kpi-label">Gross Profit</div><div class="tabular-nums text-green" style="font-weight:700;">${formatCurrency(r.grossProfit)}</div></div>
+                <div><div class="kpi-label">Gross Loss</div><div class="tabular-nums text-red" style="font-weight:700;">-${formatCurrency(r.grossLoss)}</div></div>
+                <div><div class="kpi-label">Net P&amp;L</div><div class="tabular-nums ${r.netPnl >= 0 ? 'text-green' : 'text-red'}" style="font-weight:700;">${formatCurrency(r.netPnl, true)}</div></div>
+              </div>
+            </div>
+            ${tradesHtml}
+          `;
+          return;
+        }
+
+        pdfBox.hidden = true;
+        area.hidden = false;
+        copyRow.hidden = false;
+
+        if (state.exportFmt === 'csv') {
+          const header = 'ID,Symbol,Direction,Session,Outcome,PnL,Date,ConfirmationKeynote';
+          const lines = state.trades.map(t =>
+            [t.id, t.symbol, t.direction, t.session, t.outcome, t.pnl, t.date, `"${(t.keynote || '').replace(/"/g, '""')}"`].join(',')
+          );
+          area.value = [header, ...lines].join('\n');
+        } else if (state.exportFmt === 'txt') {
+          area.value = [
+            'FX EDGE BUILDERS — PERFORMANCE SUMMARY',
+            '========================================',
+            `Trader: ${state.profile.name} (${state.profile.accountType})`,
+            `Starting Balance: ${formatCurrency(m.startBal)}`,
+            `Current Balance:  ${formatCurrency(m.currentBal)}`,
+            `Net P/L:          ${formatCurrency(m.netPnl, true)} (${m.growthPct.toFixed(2)}%)`,
+            `Total Trades:     ${m.total} (Open: ${m.openCount}, Closed: ${m.closedCount})`,
+            `Win Rate:         ${m.winRate.toFixed(1)}% (${m.winsCount}W / ${m.lossesCount}L)`,
+            `Expectancy:       ${formatCurrency(m.expectancy, true)} / trade`,
+            '',
+            'RECENT TRADES:',
+            ...state.trades.map(t => `- ${t.date} | ${t.symbol} ${t.direction} (${t.session}) | ${t.outcome === 'Open' ? 'OPEN' : formatCurrency(t.pnl, true)} | ${t.keynote}`)
+          ].join('\n');
+        } else {
+          area.value = JSON.stringify({ profile: state.profile, trades: state.trades }, null, 2);
+        }
+      }
+
+      function generateMonthlyPdfReport() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF generator is still loading. Please try again.');
+          return;
+        }
+        const r = computeMonthlyReportData(state.exportYear, state.exportMonth);
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        let y = 16;
+
+        const addDarkBg = () => {
+          doc.setFillColor(9, 12, 18);
+          doc.rect(0, 0, pageW, pageH, 'F');
+        };
+        addDarkBg();
+
+        // Header
+        doc.setTextColor(243, 208, 120);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text('FX EDGE BUILDERS — Monthly Trading Performance Report', 14, y);
+        y += 7;
+        doc.setTextColor(154, 165, 184);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text(`Trader: ${state.profile.name}   |   Account: ${state.profile.accountType}   |   Period: ${r.label}`, 14, y);
+        y += 8;
+
+        // Summary Box
+        doc.setFillColor(17, 22, 34);
+        doc.setDrawColor(212, 168, 79);
+        doc.roundedRect(14, y, pageW - 28, 30, 3, 3, 'FD');
+
+        doc.setFontSize(9.5);
+        doc.setTextColor(243, 245, 249);
+        doc.text(`Active Trading Days: ${r.activeDays}`, 19, y + 8);
+        doc.text(`Total Trades: ${r.totalTrades} (${r.winsCount}W / ${r.lossesCount}L / ${r.openCount} Open)`, 76, y + 8);
+        doc.text(`Win Rate: ${r.winRate.toFixed(1)}%`, 154, y + 8);
+
+        doc.text(`Gross Profit: ${formatCurrency(r.grossProfit)}`, 19, y + 17);
+        doc.text(`Gross Loss: -${formatCurrency(r.grossLoss)}`, 76, y + 17);
+        doc.text(`Net P&L: ${formatCurrency(r.netPnl, true)}`, 154, y + 17);
+
+        doc.setTextColor(243, 208, 120);
+        doc.text(`Monthly Account Growth: ${r.growthPct >= 0 ? '+' : ''}${r.growthPct.toFixed(2)}% (vs ${formatCurrency(state.profile.startingBalance)} starting balance)`, 19, y + 25);
+        y += 38;
+
+        // Trade-by-Trade Breakdown
+        doc.setTextColor(243, 208, 120);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text(`Chronological Trade Breakdown (${r.label})`, 14, y);
+        y += 6;
+
+        if (r.monthTrades.length === 0) {
+          doc.setTextColor(154, 165, 184);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(10);
+          doc.text('No trades recorded for this month.', 14, y + 4);
+        } else {
+          r.monthTrades.forEach((t, idx) => {
+            const cardH = 56;
+            if (y + cardH > pageH - 14) {
+              doc.addPage();
+              addDarkBg();
+              y = 16;
+            }
+            doc.setFillColor(17, 22, 34);
+            doc.setDrawColor(60, 70, 90);
+            doc.roundedRect(14, y, pageW - 28, cardH, 2.5, 2.5, 'FD');
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(10);
+            doc.setTextColor(243, 245, 249);
+            const pnlStr = t.outcome === 'Open' ? 'OPEN ($0.00)' : formatCurrency(t.pnl, true);
+            doc.text(`#${idx + 1}  ${t.date}  |  ${t.symbol}  |  ${t.direction.toUpperCase()}  |  ${t.session}`, 18, y + 7);
+
+            if (t.outcome === 'Open') doc.setTextColor(243, 208, 120);
+            else if (t.pnl >= 0) doc.setTextColor(16, 185, 129);
+            else doc.setTextColor(239, 68, 68);
+            doc.text(pnlStr, pageW - 18, y + 7, { align: 'right' });
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(154, 165, 184);
+            const keynoteLines = doc.splitTextToSize('Keynote: ' + (t.keynote || '—'), pageW - 36);
+            doc.text(keynoteLines[0] || '', 18, y + 13);
+
+            // Side-by-side Before & After Charts
+            const imgW = (pageW - 42) / 2;
+            const imgH = 34;
+            const imgY = y + 17;
+
+            // Before box
+            doc.setDrawColor(212, 168, 79);
+            doc.rect(18, imgY, imgW, imgH);
+            if (t.beforeImg && t.beforeImg.startsWith('data:image/')) {
+              try {
+                const fmt = t.beforeImg.includes('image/png') ? 'PNG' : 'JPEG';
+                doc.addImage(t.beforeImg, fmt, 18.5, imgY + 0.5, imgW - 1, imgH - 1);
+              } catch (err) {
+                doc.text('Before Chart (Image)', 18 + imgW / 2, imgY + imgH / 2, { align: 'center' });
+              }
+            } else {
+              doc.setTextColor(102, 115, 137);
+              doc.text('Before: No chart attached', 18 + imgW / 2, imgY + imgH / 2, { align: 'center' });
+            }
+
+            // After box
+            const afterX = 24 + imgW;
+            doc.rect(afterX, imgY, imgW, imgH);
+            if (t.afterImg && t.afterImg.startsWith('data:image/')) {
+              try {
+                const fmt = t.afterImg.includes('image/png') ? 'PNG' : 'JPEG';
+                doc.addImage(t.afterImg, fmt, afterX + 0.5, imgY + 0.5, imgW - 1, imgH - 1);
+              } catch (err) {
+                doc.text('After Chart (Image)', afterX + imgW / 2, imgY + imgH / 2, { align: 'center' });
+              }
+            } else {
+              doc.setTextColor(102, 115, 137);
+              doc.text('After: No chart attached', afterX + imgW / 2, imgY + imgH / 2, { align: 'center' });
+            }
+
+            y += cardH + 5;
+          });
+        }
+
+        doc.save(`FX-Edge-Report-${r.prefix}.pdf`);
+        showToast(`Downloaded Monthly PDF Report (${r.label})`);
+      }
+
+      function renderAll() {
+        renderHeaderAndProfile();
+        renderKPIs();
+        renderCharts();
+        renderCalendar();
+        renderTradesTable();
+        renderJournalList();
+      }
+
+      // Event Wiring
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.toggle('open');
+        document.getElementById('sidebarBackdrop').classList.toggle('open');
+      });
+      document.getElementById('sidebarBackdrop').addEventListener('click', () => {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarBackdrop').classList.remove('open');
+      });
+
+      // Sidebar Nav
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+          btn.classList.add('active');
+          const nav = btn.getAttribute('data-nav');
+          document.getElementById('sidebar').classList.remove('open');
+          document.getElementById('sidebarBackdrop').classList.remove('open');
+          if (nav === 'profile') openProfileModal();
+          else if (nav === 'journal') {
+            document.getElementById('jDate').value = new Date().toISOString().slice(0, 10);
+            renderStrategyChecklist();
+            renderJournalList();
+            openModal('journalPanelModal');
+          } else if (nav === 'export') {
+            openExportModal();
+          }
+        });
+      });
+
+      // Dropdowns
+      document.getElementById('notifBellBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('profileDropdown').hidden = true;
+        document.getElementById('notifDropdown').hidden = !document.getElementById('notifDropdown').hidden;
+      });
+      document.getElementById('profilePillBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('notifDropdown').hidden = true;
+        document.getElementById('profileDropdown').hidden = !document.getElementById('profileDropdown').hidden;
+      });
+      document.addEventListener('click', () => {
+        document.getElementById('notifDropdown').hidden = true;
+        document.getElementById('profileDropdown').hidden = true;
+      });
+
+      function openProfileModal() {
+        const m = computeMetrics();
+        document.getElementById('profileSummaryContent').innerHTML = `
+          <div class="card" style="background:var(--bg-input);display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+            <div><div class="kpi-label">Trader Name</div><div style="font-weight:700;">${escapeHtml(state.profile.name)}</div></div>
+            <div><div class="kpi-label">Email</div><div style="font-weight:600;color:var(--text-secondary);">${escapeHtml(state.profile.email)}</div></div>
+            <div><div class="kpi-label">Account Type</div><div class="text-gold" style="font-weight:700;">${escapeHtml(state.profile.accountType)}</div></div>
+            <div><div class="kpi-label">Current Equity</div><div class="tabular-nums text-green" style="font-weight:700;">${formatCurrency(m.currentBal)}</div></div>
+          </div>
+        `;
+        openModal('profilePanelModal');
+      }
+
+      function openSettingsModal() {
+        document.getElementById('sName').value = state.profile.name;
+        document.getElementById('sAccountType').value = state.profile.accountType;
+        document.getElementById('sStartingBalance').value = state.profile.startingBalance;
+        document.getElementById('sRiskPct').value = state.profile.riskPct;
+        const supaCfg = getUserSupabaseConfig(state.profile.uid);
+        document.getElementById('sSupabaseUrl').value = (supaCfg && supaCfg.url) ? supaCfg.url : '';
+        document.getElementById('sSupabaseKey').value = (supaCfg && supaCfg.key) ? supaCfg.key : '';
+        openModal('settingsModal');
+      }
+
+      document.querySelectorAll('#profileDropdown [data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.getAttribute('data-action');
+          document.getElementById('profileDropdown').hidden = true;
+          if (act === 'open-profile') openProfileModal();
+          else if (act === 'open-settings') openSettingsModal();
+          else if (act === 'open-journal') {
+            document.getElementById('jDate').value = new Date().toISOString().slice(0, 10);
+            renderStrategyChecklist();
+            renderJournalList();
+            openModal('journalPanelModal');
+          } else if (act === 'open-export') {
+            openExportModal();
+          } else if (act === 'connect-google') {
+            handleDirectGoogleClick();
+          } else if (act === 'sign-out') {
+            safeStorage.remove(KEYS.PROFILE_CREATED);
+            safeStorage.remove(KEYS.ACTIVE_UID);
+            clearInMemoryStateAndUI();
+            renderAll();
+            openModal('authModal');
+            showToast('Signed out. Data cleared from active session.');
+          }
+        });
+      });
+
+      document.getElementById('profileEditBtn').addEventListener('click', () => {
+        closeModal('profilePanelModal');
+        openSettingsModal();
+      });
+      document.getElementById('profileConnectGoogleBtn').addEventListener('click', () => {
+        closeModal('profilePanelModal');
+        handleDirectGoogleClick();
+      });
+
+      // Quick Actions
+      document.getElementById('quickNewTradeBtn').addEventListener('click', () => {
+        document.getElementById('tDate').value = new Date().toISOString().slice(0, 10);
+        openModal('tradeModal');
+      });
+      document.getElementById('quickSettingsBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('quickResetDemoBtn').addEventListener('click', () => {
+        state.trades = JSON.parse(JSON.stringify(DEFAULT_TRADES));
+        saveState();
+        renderAll();
+        showToast('Demo trades restored.');
+      });
+
+      // Search & Filters
+      document.getElementById('globalSearchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderTradesTable();
+      });
+
+      document.querySelectorAll('#tableFilterPills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#tableFilterPills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.tableFilter = btn.getAttribute('data-filter');
+          renderTradesTable();
+        });
+      });
+
+      document.querySelectorAll('#journalFilterPills .pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#journalFilterPills .pill-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.journalFilter = btn.getAttribute('data-jfilter');
+          renderJournalList();
+        });
+      });
+
+      // Calendar Navigation
+      document.getElementById('calMonthSelect').addEventListener('change', (e) => {
+        const [y, m] = e.target.value.split('-').map(Number);
+        state.calYear = y;
+        state.calMonth = m;
+        renderCalendar();
+      });
+      document.getElementById('calPrevBtn').addEventListener('click', () => {
+        if (state.calYear === 2026 && state.calMonth === 0) return;
+        state.calMonth--;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+        renderCalendar();
+      });
+      document.getElementById('calNextBtn').addEventListener('click', () => {
+        if (state.calYear === 2036 && state.calMonth === 0) return;
+        state.calMonth++;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+        renderCalendar();
+      });
+
+      // Journal Outcome auto-disable P&L for Open
+      document.getElementById('jOutcome').addEventListener('change', (e) => {
+        const pnlInput = document.getElementById('jPnl');
+        if (e.target.value === 'Open') {
+          pnlInput.value = '0';
+          pnlInput.disabled = true;
+        } else {
+          pnlInput.disabled = false;
+        }
+      });
+      document.getElementById('tOutcome').addEventListener('change', (e) => {
+        const pnlInput = document.getElementById('tPnl');
+        if (e.target.value === 'Open') {
+          pnlInput.value = '0';
+          pnlInput.disabled = true;
+        } else {
+          pnlInput.disabled = false;
+        }
+      });
+
+      // Strategy Tabs
+      document.querySelectorAll('#strategyTabsBar .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#strategyTabsBar .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.activeStrategyTab = btn.getAttribute('data-strat');
+          renderStrategyChecklist();
+        });
+      });
+
+      // File Upload Previews (Data URL)
+      function wireImageUpload(inputId, previewId, targetProp) {
+        document.getElementById(inputId).addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state[targetProp] = reader.result;
+            document.getElementById(previewId).innerHTML = `<img src="${reader.result}" alt="Chart Preview" />`;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      wireImageUpload('jBeforeFile', 'jBeforePreview', 'jBeforeDataUrl');
+      wireImageUpload('jAfterFile', 'jAfterPreview', 'jAfterDataUrl');
+
+      // Journal Form Submit
+      document.getElementById('journalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const outcome = document.getElementById('jOutcome').value;
+        let pnl = parseFloat(document.getElementById('jPnl').value) || 0;
+        if (outcome === 'Open') pnl = 0;
+        else if (outcome === 'Loss' && pnl > 0) pnl = -pnl;
+        else if (outcome === 'Profit' && pnl < 0) pnl = Math.abs(pnl);
+
+        const tabOptions = STRATEGY_OPTIONS[state.activeStrategyTab] || [];
+        const checks = tabOptions.filter(opt => state.checkedConfirmations.has(opt));
+        const note = document.getElementById('jNote').value.trim();
+        const keynote = `${state.activeStrategyTab}: ${checks.join(', ') || 'Setup'}${note ? ' — ' + note : ''}`;
+
+        state.trades.unshift({
+          id: 'tr_' + Date.now(),
+          symbol: document.getElementById('jPair').value.trim().toUpperCase() || 'XAUUSD',
+          direction: document.getElementById('jDirection').value,
+          outcome,
+          pnl,
+          date: document.getElementById('jDate').value,
+          session: document.getElementById('jSession').value,
+          keynote,
+          beforeImg: state.jBeforeDataUrl,
+          afterImg: state.jAfterDataUrl
+        });
+        saveState();
+        renderAll();
+        closeModal('journalPanelModal');
+        showToast('Trade logged to journal.');
+      });
+
+      // Quick Trade Form Submit
+      document.getElementById('quickTradeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const outcome = document.getElementById('tOutcome').value;
+        let pnl = parseFloat(document.getElementById('tPnl').value) || 0;
+        if (outcome === 'Open') pnl = 0;
+        else if (outcome === 'Loss' && pnl > 0) pnl = -pnl;
+        else if (outcome === 'Profit' && pnl < 0) pnl = Math.abs(pnl);
+
+        state.trades.unshift({
+          id: 'tr_' + Date.now(),
+          symbol: document.getElementById('tPair').value.trim().toUpperCase() || 'XAUUSD',
+          direction: document.getElementById('tDirection').value,
+          outcome,
+          pnl,
+          date: document.getElementById('tDate').value,
+          session: document.getElementById('tSession').value,
+          keynote: document.getElementById('tKeynote').value.trim() || 'Standard Setup',
+          beforeImg: '',
+          afterImg: ''
+        });
+        saveState();
+        renderAll();
+        closeModal('tradeModal');
+        showToast('New trade added.');
+      });
+
+      // Settings Submit
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.profile.name = document.getElementById('sName').value.trim() || 'Trader';
+        state.profile.accountType = document.getElementById('sAccountType').value;
+        state.profile.startingBalance = parseFloat(document.getElementById('sStartingBalance').value) || 10000;
+        state.profile.riskPct = parseFloat(document.getElementById('sRiskPct').value) || 1.0;
+
+        const sUrl = document.getElementById('sSupabaseUrl').value.trim();
+        const sKey = document.getElementById('sSupabaseKey').value.trim();
+        safeStorage.set(settingsKey(state.profile.uid), JSON.stringify({
+          supabase: (sUrl || sKey) ? { url: sUrl, key: sKey } : null
+        }));
+        saveState();
+        renderAll();
+        closeModal('settingsModal');
+        showToast('Account settings updated.');
+      });
+
+      // Export Month Select, Download PDF, Tabs & Copy
+      document.getElementById('exportMonthSelect').addEventListener('change', (e) => {
+        const [y, m] = e.target.value.split('-').map(Number);
+        state.exportYear = y;
+        state.exportMonth = m;
+        updateExportPreview();
+      });
+      document.getElementById('downloadMonthlyPdfBtn').addEventListener('click', generateMonthlyPdfReport);
+
+      document.querySelectorAll('#exportTabsBar .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#exportTabsBar .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.exportFmt = btn.getAttribute('data-export-fmt');
+          updateExportPreview();
+        });
+      });
+      document.getElementById('copyExportBtn').addEventListener('click', () => {
+        const text = document.getElementById('exportPreviewArea').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Report copied to clipboard!'));
+        } else {
+          document.getElementById('exportPreviewArea').select();
+          document.execCommand('copy');
+          showToast('Report copied to clipboard!');
+        }
+      });
+
+      // Onboarding & Auth Flow
+      document.getElementById('getStartedBtn').addEventListener('click', () => {
+        document.getElementById('onboardingScreen').hidden = true;
+        openModal('authModal');
+      });
+      document.getElementById('skipOnboardingBtn').addEventListener('click', () => {
+        safeStorage.set(KEYS.PROFILE_CREATED, '1');
+        loadUserByUid('demo_guest', {
+          name: 'Alex Mercer',
+          email: 'alex@fxedgebuilders.com',
+          startingBalance: 10000,
+          googleConnected: false
+        });
+        document.getElementById('onboardingScreen').hidden = true;
+        renderAll();
+        showToast('Demo Trader profile active.');
+      });
+
+      let authMode = 'signup';
+      document.querySelectorAll('[data-auth-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-auth-tab]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          authMode = btn.getAttribute('data-auth-tab');
+          document.getElementById('authNameField').hidden = (authMode === 'signin');
+          document.getElementById('authBalanceField').hidden = (authMode === 'signin');
+          document.getElementById('authSubmitBtn').textContent = authMode === 'signup' ? 'Create Trader Profile' : 'Sign In to Journal';
+        });
+      });
+
+      document.getElementById('authForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = normalizeEmail(document.getElementById('authEmailInput').value);
+        if (!email) {
+          showToast('Please enter a valid email.');
+          return;
+        }
+        const uid = computeLocalUid(email);
+        if (authMode === 'signup') {
+          const name = document.getElementById('authNameInput').value.trim() || 'Trader';
+          const startingBalance = parseFloat(document.getElementById('authBalanceInput').value) || 10000;
+          loadUserByUid(uid, { name, email, startingBalance, googleConnected: false });
+          state.profile.name = name;
+          state.profile.email = email;
+          state.profile.startingBalance = startingBalance;
+          saveState();
+        } else {
+          loadUserByUid(uid, { name: email.split('@')[0], email, startingBalance: 10000, googleConnected: false });
+        }
+        safeStorage.set(KEYS.PROFILE_CREATED, '1');
+        closeModal('authModal');
+        renderAll();
+        showToast('Isolated journal loaded for ' + state.profile.email);
+      });
+
+      // Direct Google Sign-In Flow
+      function launchRealGoogleOAuth(clientId) {
+        if (window.google && window.google.accounts && window.google.accounts.oauth2) {
+          const client = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'openid email profile',
+            prompt: 'select_account',
+            callback: async (tokenResponse) => {
+              if (tokenResponse && tokenResponse.access_token) {
+                try {
+                  const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+                    headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
+                  });
+                  const user = await res.json();
+                  const googleEmail = normalizeEmail(user.email);
+                  const googleUid = 'google_' + (user.sub || user.id || computeLocalUid(googleEmail));
+                  loadUserByUid(googleUid, {
+                    name: user.name || 'Google Trader',
+                    email: googleEmail,
+                    startingBalance: 10000,
+                    googleConnected: true
+                  });
+                  state.profile.name = user.name || state.profile.name;
+                  state.profile.email = googleEmail || state.profile.email;
+                  state.profile.googleConnected = true;
+                  safeStorage.set(KEYS.PROFILE_CREATED, '1');
+                  saveState();
+                  closeModal('authModal');
+                  closeModal('googleSignInModal');
+                  renderAll();
+                  showToast('Connected isolated Google Account: ' + state.profile.email);
+                } catch (err) {
+                  showToast('Google userinfo fetch failed.');
+                }
+              }
+            }
+          });
+          client.requestAccessToken();
+        } else {
+          showToast('Google Identity Services script still loading or blocked.');
+        }
+      }
+
+      function handleDirectGoogleClick() {
+        const savedClientId = safeStorage.get(KEYS.GOOGLE_CLIENT_ID);
+        if (savedClientId && savedClientId.includes('.apps.googleusercontent.com')) {
+          launchRealGoogleOAuth(savedClientId);
+        } else {
+          openModal('googleSignInModal');
+        }
+      }
+
+      document.getElementById('authGoogleBtn').addEventListener('click', handleDirectGoogleClick);
+
+      document.getElementById('saveAndLaunchGoogleBtn').addEventListener('click', () => {
+        const cid = document.getElementById('googleClientIdInput').value.trim();
+        if (!cid || !cid.includes('.apps.googleusercontent.com')) {
+          showToast('Enter a valid .apps.googleusercontent.com Client ID.');
+          return;
+        }
+        safeStorage.set(KEYS.GOOGLE_CLIENT_ID, cid);
+        launchRealGoogleOAuth(cid);
+      });
+
+      document.getElementById('fallbackGooglePopupBtn').addEventListener('click', () => {
+        const cid = document.getElementById('googleClientIdInput').value.trim() || safeStorage.get(KEYS.GOOGLE_CLIENT_ID) || 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+        const redirect = encodeURIComponent(window.location.href.split('#')[0]);
+        const url = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(cid)}&redirect_uri=${redirect}&response_type=token&scope=openid%20email%20profile&prompt=select_account`;
+        window.open(url, 'googleOAuthPopup', 'width=500,height=620');
+      });
+
+      document.getElementById('quickGmailSubmitBtn').addEventListener('click', () => {
+        const name = document.getElementById('quickGmailName').value.trim() || 'Gmail Trader';
+        const email = normalizeEmail(document.getElementById('quickGmailEmail').value);
+        if (!email) {
+          showToast('Please enter a Gmail address.');
+          return;
+        }
+        const uid = computeLocalUid(email);
+        loadUserByUid(uid, { name, email, startingBalance: 10000, googleConnected: true });
+        state.profile.name = name;
+        state.profile.email = email;
+        state.profile.googleConnected = true;
+        safeStorage.set(KEYS.PROFILE_CREATED, '1');
+        saveState();
+        closeModal('googleSignInModal');
+        closeModal('authModal');
+        renderAll();
+        showToast('Isolated Gmail journal loaded for ' + email);
+      });
+
+      // Bootstrap
+      loadState();
+      initCalendarSelect();
+      renderAll();
+
+      if (!safeStorage.get(KEYS.PROFILE_CREATED)) {
+        document.getElementById('onboardingScreen').hidden = false;
+      }
+    })();
+  </script>
+
+
+</body></html>
